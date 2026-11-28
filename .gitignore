@@ -1,0 +1,4 @@
+**/database.properties
+**/application-local.properties
+.env
+target/

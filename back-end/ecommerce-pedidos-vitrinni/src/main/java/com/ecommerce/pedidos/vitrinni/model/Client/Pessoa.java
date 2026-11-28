@@ -1,13 +1,34 @@
 package com.ecommerce.pedidos.vitrinni.model.Client;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+
+@MappedSuperclass
 public sealed abstract class Pessoa permits Cliente, Funcionario {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 160)
     private String nome;
+
+    @Column(nullable = false, unique = true, length = 20)
     private String documento;
+
+    protected Pessoa() {
+    }
 
     protected Pessoa(String nome, String documento) {
         setNome(nome);
         setDocumento(documento);
+    }
+
+    public Long getId() {
+        return id;
     }
 
     /**

@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Vitrinni API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "produtoId", "value": "1" },
+    { "key": "clienteId", "value": "1" },
+    { "key": "pedidoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Produtos",
+      "item": [
+        { "name": "Listar produtos", "request": { "method": "GET", "url": "{{baseUrl}}/produtos" } },
+        { "name": "Buscar produto", "request": { "method": "GET", "url": "{{baseUrl}}/produtos/{{produtoId}}" } },
+        {
+          "name": "Criar produto",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"P1\",\n  \"nome\": \"Notebook\",\n  \"descricao\": \"Notebook para estudos\",\n  \"preco\": 3500.00,\n  \"quantidadeEmEstoque\": 10\n}" }, "url": "{{baseUrl}}/produtos" }
+        },
+        {
+          "name": "Atualizar produto",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"P1\",\n  \"nome\": \"Notebook atualizado\",\n  \"descricao\": \"Notebook\",\n  \"preco\": 3400.00,\n  \"quantidadeEmEstoque\": 8\n}" }, "url": "{{baseUrl}}/produtos/{{produtoId}}" }
+        },
+        { "name": "Inativar produto", "request": { "method": "DELETE", "url": "{{baseUrl}}/produtos/{{produtoId}}" } }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        { "name": "Listar clientes", "request": { "method": "GET", "url": "{{baseUrl}}/clientes" } },
+        { "name": "Buscar cliente", "request": { "method": "GET", "url": "{{baseUrl}}/clientes/{{clienteId}}" } },
+        {
+          "name": "Criar cliente",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Ana\",\n  \"documento\": \"12345678900\",\n  \"email\": \"ana@example.com\",\n  \"telefone\": \"11999999999\",\n  \"endereco\": {\n    \"logradouro\": \"Rua A\",\n    \"numero\": \"10\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Paulo\",\n    \"estado\": \"SP\",\n    \"cep\": \"01000-000\"\n  }\n}" }, "url": "{{baseUrl}}/clientes" }
+        },
+        {
+          "name": "Atualizar cliente",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Ana\",\n  \"documento\": \"12345678900\",\n  \"email\": \"ana.nova@example.com\",\n  \"telefone\": \"11999999999\",\n  \"endereco\": {\n    \"logradouro\": \"Rua A\",\n    \"numero\": \"10\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Paulo\",\n    \"estado\": \"SP\",\n    \"cep\": \"01000-000\"\n  }\n}" }, "url": "{{baseUrl}}/clientes/{{clienteId}}" }
+        },
+        {
+          "name": "Atualizar email",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana.patch@example.com\"\n}" }, "url": "{{baseUrl}}/clientes/{{clienteId}}" }
+        },
+        { "name": "Remover cliente", "request": { "method": "DELETE", "url": "{{baseUrl}}/clientes/{{clienteId}}" } }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        { "name": "Listar pedidos", "request": { "method": "GET", "url": "{{baseUrl}}/pedidos" } },
+        { "name": "Buscar pedido", "request": { "method": "GET", "url": "{{baseUrl}}/pedidos/{{pedidoId}}" } },
+        { "name": "Pedidos do cliente", "request": { "method": "GET", "url": "{{baseUrl}}/clientes/{{clienteId}}/pedidos" } },
+        {
+          "name": "Criar pedido",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"numero\": 1001,\n  \"clienteId\": {{clienteId}},\n  \"data\": 20261201\n}" }, "url": "{{baseUrl}}/pedidos" }
+        },
+        {
+          "name": "Adicionar item",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"produtoId\": {{produtoId}},\n  \"quantidade\": 2\n}" }, "url": "{{baseUrl}}/pedidos/{{pedidoId}}/itens" }
+        },
+        {
+          "name": "Pagar com PIX",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"PIX\",\n  \"valor\": 7000.00,\n  \"dataDoPagamento\": \"2026-12-01\",\n  \"chavePix\": \"ana@example.com\",\n  \"tipoChavePix\": \"EMAIL\"\n}" }, "url": "{{baseUrl}}/pedidos/{{pedidoId}}/pagamento" }
+        },
+        { "name": "Cancelar pedido", "request": { "method": "POST", "url": "{{baseUrl}}/pedidos/{{pedidoId}}/cancelamento" } }
+      ]
+    }
+  ]
+}

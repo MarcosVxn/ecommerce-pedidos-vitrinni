@@ -1,10 +1,26 @@
 package com.ecommerce.pedidos.vitrinni.model.Client;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "cliente")
 public non-sealed class Cliente extends Pessoa {
 
+    @Column(nullable = false, unique = true, length = 160)
     private String email;
+
+    @Column(nullable = false, length = 20)
     private String telefone;
+
+    @Embedded
     private Endereco endereco;
+
+    protected Cliente() {
+        super();
+    }
 
     public Cliente(
             String nome,

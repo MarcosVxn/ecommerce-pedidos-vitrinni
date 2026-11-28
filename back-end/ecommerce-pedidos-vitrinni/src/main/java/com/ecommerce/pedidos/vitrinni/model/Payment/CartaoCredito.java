@@ -18,6 +18,12 @@ public non-sealed class CartaoCredito extends FormaPagamento {
         setParcelas(quantidadeParcelas);
     }
 
+    public static CartaoCredito criar(BigDecimal valorPagamento, LocalDate dataDoPagamento,
+                                      String numeroMascarado, BandeiraCartao bandeira,
+                                      int quantidadeParcelas) {
+        return new CartaoCredito(valorPagamento, dataDoPagamento, numeroMascarado, bandeira, quantidadeParcelas);
+    }
+
     public void setNumeroMascarado(String numeroMascarado){
         validarNumeroInvalido(numeroMascarado);
         numeroMascarado = numeroMascarado.replaceAll("\\s+", "");
