@@ -1,0 +1,150 @@
+/* Tokens Vitrinni sobre o Bootstrap 5.3 (sem Sass): variáveis CSS + ajustes pontuais.
+   Contrastes conferidos em docs/DESIGN.md. */
+:root {
+  --vt-cream: #f7e4cb;      /* fundo da loja */
+  --vt-paper: #fff8ef;      /* superfícies (cards, tabelas, formulários) */
+  --vt-blue: #b9cddd;       /* apoio: painel lateral, cabeçalhos de tabela, realces */
+  --vt-blue-soft: #e3ebf2;
+  --vt-ink: #4c4048;        /* texto e ênfase */
+  --vt-ink-muted: #6b5d66;  /* texto secundário (≥ 4.5:1 sobre creme e papel) */
+  --vt-violet: #5b3f8c;     /* acento da marca — provisório até o export do logo */
+  --vt-violet-hover: #4a3274;
+  --vt-violet-rgb: 91, 63, 140;
+  --vt-line: #e2cfb6;       /* bordas sobre creme/papel */
+
+  --bs-body-bg: var(--vt-cream);
+  --bs-body-color: var(--vt-ink);
+  --bs-body-color-rgb: 76, 64, 72;
+  --bs-emphasis-color-rgb: 47, 38, 44;
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-secondary-color: var(--vt-ink-muted);
+  --bs-emphasis-color: #2f262c;
+  --bs-heading-color: var(--vt-ink);
+  --bs-primary: var(--vt-violet);
+  --bs-primary-rgb: var(--vt-violet-rgb);
+  --bs-link-color: var(--vt-violet);
+  --bs-link-color-rgb: var(--vt-violet-rgb);
+  --bs-link-hover-color: var(--vt-violet-hover);
+  --bs-border-color: var(--vt-line);
+  --bs-tertiary-bg: var(--vt-blue-soft);
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-focus-ring-color: rgba(var(--vt-violet-rgb), 0.35);
+}
+
+::selection { background: var(--vt-blue); color: var(--vt-ink); }
+:focus-visible { outline: 3px solid rgba(var(--vt-violet-rgb), 0.55); outline-offset: 2px; }
+a { text-underline-offset: 0.2em; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+.num, .table td.num, .table th.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Botões */
+.btn-primary {
+  --bs-btn-bg: var(--vt-violet);
+  --bs-btn-border-color: var(--vt-violet);
+  --bs-btn-hover-bg: var(--vt-violet-hover);
+  --bs-btn-hover-border-color: var(--vt-violet-hover);
+  --bs-btn-active-bg: var(--vt-violet-hover);
+  --bs-btn-active-border-color: var(--vt-violet-hover);
+  --bs-btn-disabled-bg: var(--vt-violet);
+  --bs-btn-disabled-border-color: var(--vt-violet);
+  --bs-btn-focus-shadow-rgb: var(--vt-violet-rgb);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--vt-violet);
+  --bs-btn-border-color: var(--vt-violet);
+  --bs-btn-hover-bg: var(--vt-violet);
+  --bs-btn-hover-border-color: var(--vt-violet);
+  --bs-btn-active-bg: var(--vt-violet-hover);
+  --bs-btn-active-border-color: var(--vt-violet-hover);
+  --bs-btn-disabled-color: var(--vt-violet);
+  --bs-btn-disabled-border-color: var(--vt-violet);
+  --bs-btn-focus-shadow-rgb: var(--vt-violet-rgb);
+}
+.btn-secondary {
+  --bs-btn-color: var(--vt-ink);
+  --bs-btn-bg: var(--vt-blue);
+  --bs-btn-border-color: var(--vt-blue);
+  --bs-btn-hover-color: var(--vt-ink);
+  --bs-btn-hover-bg: #a6bed2;
+  --bs-btn-hover-border-color: #a6bed2;
+  --bs-btn-active-color: var(--vt-ink);
+  --bs-btn-active-bg: #a6bed2;
+  --bs-btn-disabled-color: var(--vt-ink);
+  --bs-btn-disabled-bg: var(--vt-blue);
+}
+
+/* Formulários */
+.form-control, .form-select { background-color: #fff; border-color: #cdb79a; color: var(--vt-ink); }
+.form-control::placeholder { color: var(--vt-ink-muted); opacity: 1; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--vt-violet);
+  box-shadow: 0 0 0 0.2rem rgba(var(--vt-violet-rgb), 0.25);
+}
+.form-check-input:checked { background-color: var(--vt-violet); border-color: var(--vt-violet); }
+.form-label { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.3rem; }
+
+/* Superfícies */
+.surface { background: var(--vt-paper); border: 1px solid var(--vt-line); border-radius: var(--bs-border-radius-lg); }
+.table { --bs-table-bg: var(--vt-paper); --bs-table-color: var(--vt-ink); --bs-table-border-color: var(--vt-line); margin-bottom: 0; }
+.table > thead th {
+  background: var(--vt-blue-soft);
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--vt-ink); font-weight: 700; white-space: nowrap;
+}
+.table-responsive { overflow-y: hidden; }
+.badge-esgotado { background: #f3e6e4; color: #8a2b2b; border: 1px solid #e2b1ac; font-weight: 600; }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state: rgba(185, 205, 221, 0.25); }
+
+/* Situação do pedido */
+.situacao { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid; }
+.situacao::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.situacao-ABERTO { color: #7a4b00; background: #fdf0d9; border-color: #e9c98f; }
+.situacao-PAGO { color: #1f5c3a; background: #e3f3e9; border-color: #a9d6b9; }
+.situacao-CANCELADO { color: #8a2b2b; background: #f8e3e1; border-color: #e2b1ac; }
+
+/* Loja */
+.store-header { background: var(--vt-paper); border-bottom: 1px solid var(--vt-line); }
+.brand { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; color: var(--vt-violet); text-decoration: none; }
+.brand:hover { color: var(--vt-violet-hover); }
+.cart-count { min-width: 1.4rem; }
+
+.product-card { display: flex; flex-direction: column; height: 100%; transition: box-shadow 180ms ease-out, transform 180ms ease-out; }
+.product-card:hover { box-shadow: 0 8px 20px -10px rgba(76, 64, 72, 0.35); transform: translateY(-2px); }
+.product-card .stretched-link:focus-visible::after { outline: 3px solid rgba(var(--vt-violet-rgb), 0.55); border-radius: var(--bs-border-radius-lg); }
+.product-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Placeholder de produto: a API não tem imagens. Monograma do nome sobre o azul da paleta. */
+.product-art {
+  aspect-ratio: 4 / 3; display: grid; place-items: center; position: relative;
+  background: linear-gradient(160deg, var(--vt-blue) 0%, var(--vt-blue-soft) 100%);
+  border-radius: calc(var(--bs-border-radius-lg) - 1px) calc(var(--bs-border-radius-lg) - 1px) 0 0;
+  color: var(--vt-ink); overflow: hidden;
+}
+.product-art span { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; letter-spacing: -0.04em; opacity: 0.85; }
+.product-art small { position: absolute; left: 0.75rem; bottom: 0.5rem; font-size: 0.75rem; font-weight: 600; opacity: 0.8; }
+.product-art.lg { border-radius: var(--bs-border-radius-lg); }
+@media (max-width: 575.98px) { .product-art:not(.lg) { aspect-ratio: 16 / 7; } }
+
+/* Admin */
+.admin-shell { min-height: 100vh; display: grid; grid-template-columns: 15rem 1fr; }
+.admin-nav { background: var(--vt-blue); padding: 1.25rem 1rem; }
+.admin-nav .nav-link { color: var(--vt-ink); font-weight: 600; border-radius: var(--bs-border-radius); padding: 0.55rem 0.75rem; display: flex; gap: 0.6rem; align-items: center; }
+.admin-nav .nav-link:hover { background: rgba(255, 255, 255, 0.4); }
+.admin-nav .nav-link.active { background: var(--vt-paper); color: var(--vt-violet); }
+.admin-main { background: var(--vt-cream); min-width: 0; }
+@media (max-width: 767.98px) {
+  .admin-shell { grid-template-columns: 1fr; min-height: auto; }
+  .admin-nav { padding: 0.75rem; }
+  .admin-nav .nav { flex-direction: row !important; flex-wrap: wrap; }
+}
+
+/* Diálogo de confirmação nativo */
+dialog.confirm { border: 1px solid var(--vt-line); border-radius: var(--bs-border-radius-lg); padding: 0; max-width: min(28rem, 92vw); color: var(--vt-ink); background: var(--vt-paper); box-shadow: 0 20px 40px -16px rgba(47, 38, 44, 0.45); }
+dialog.confirm::backdrop { background: rgba(47, 38, 44, 0.45); }
+
+.demo-note { background: var(--vt-blue-soft); border: 1px solid var(--vt-blue); color: var(--vt-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card, .product-card:hover { transition: none; transform: none; }
+}
