@@ -45,7 +45,7 @@ public class CustomerService {
         }
 
         return customers.stream()
-                .filter(c -> c.getDocumento().equals(document))
+                .filter(c -> c.getDocumento().equals(normalizedDocument))
                 .findFirst()
                 .orElseThrow(() ->
                         new ClienteNaoEncontradoException(document)

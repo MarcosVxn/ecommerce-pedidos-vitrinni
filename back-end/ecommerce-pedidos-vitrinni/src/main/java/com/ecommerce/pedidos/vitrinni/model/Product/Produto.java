@@ -1,18 +1,46 @@
 package com.ecommerce.pedidos.vitrinni.model.Product;
 
 import com.ecommerce.pedidos.vitrinni.exceptions.EstoqueInsuficienteException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.URISyntaxException;
 
+@Entity
+@Table(name = "produto")
 public class Produto {
 
     // Atributos
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 60)
     private String codigo;
+    @Column(nullable = false, length = 160)
     private String nome;
+    @Column(length = 500)
     private String descricao;
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
+    @Column(name = "quantidade_estoque", nullable = false)
     private int quantidadeEmEstoque;
+
+    @Column(nullable = false)
     private boolean ativo;
+
+    // Só a URL externa; os bytes da imagem nunca vão para o banco.
+    @Column(name = "imagem_url", length = 1000)
+    private String imagemUrl;
+
+    protected Produto() {
+    }
 
     public Produto(String codigo, String nome, String descricao,
             BigDecimal preco, int quantidadeEmEstoque) {
@@ -28,8 +56,41 @@ public class Produto {
         this.ativo = ativo;
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    /** Opcional: vazio vira null (sem imagem); se informada, precisa ser http(s) com host. */
+    public void setImagemUrl(String imagemUrl) {
+        if (imagemUrl == null || imagemUrl.isBlank()) {
+            this.imagemUrl = null;
+            return;
+        }
+        String url = imagemUrl.trim();
+        validarImagemUrl(url);
+        this.imagemUrl = url;
+    }
+
+    private void validarImagemUrl(String url) {
+        try {
+            URI uri = new URI(url);
+            String esquema = uri.getScheme();
+            if (esquema != null && (esquema.equalsIgnoreCase("http") || esquema.equalsIgnoreCase("https"))
+                    && uri.getHost() != null && url.length() <= 1000) {
+                return;
+            }
+        } catch (URISyntaxException ignorada) {
+            // cai na mensagem única abaixo
+        }
+        throw new IllegalArgumentException("A URL da imagem deve ser http ou https (até 1000 caracteres).");
     }
 
     public void setNome(String nome) {
@@ -60,12 +121,20 @@ public class Produto {
         return this.nome;
     }
 
+    public String getDescricao() {
+        return this.descricao;
+    }
+
     public boolean isAtivo() {
         return this.ativo;
     }
 
     public BigDecimal getPreco() {
         return this.preco;
+    }
+
+    public int getQuantidadeEmEstoque() {
+        return quantidadeEmEstoque;
     }
 
     /**
@@ -109,7 +178,7 @@ public class Produto {
     }
 
     public boolean temEstoqueDisponivel(int quantidadeDesejada) {
-        return ativo && quantidadeEmEstoque >= quantidadeDesejada;
+        return ativo && quantidadeDesejada > 0 && quantidadeEmEstoque >= quantidadeDesejada;
     }
 
     @Override

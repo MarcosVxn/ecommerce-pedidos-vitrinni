@@ -1,14 +1,26 @@
 package com.ecommerce.pedidos.vitrinni.model.Client;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 
+@Embeddable
 public class Endereco {
 
+    @Column(nullable = false, length = 160)
     private String logradouro;
+    @Column(nullable = false, length = 30)
     private String numero;
+    @Column(nullable = false, length = 100)
     private String bairro;
+    @Column(nullable = false, length = 100)
     private String cidade;
+    @Column(nullable = false, length = 2)
     private String estado;
+    @Column(nullable = false, length = 9)
     private String cep;
+
+    protected Endereco() {
+    }
 
     public Endereco(
             String logradouro,

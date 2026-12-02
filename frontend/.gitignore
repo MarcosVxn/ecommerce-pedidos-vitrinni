@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.local
+
+# Lenia Sans DEMO: licença "personal use only"; nunca versionar o .ttf (ver docs/DESIGN.md).
+public/fonts/

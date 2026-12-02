@@ -170,6 +170,20 @@ ecommerce-pedidos-NOMEDASQUAD/
 
 _(Preencher a partir das próximas aulas, conforme o projeto evoluir.)_
 
+### Front-end
+
+Loja e painel administrativo (React + Vite + Bootstrap) em [`frontend/`](frontend/). Com o backend
+rodando em `http://localhost:8080`:
+
+```powershell
+cd frontend
+npm install
+npm run dev   # http://localhost:5173 (loja) e http://localhost:5173/admin (painel)
+```
+
+Configuração, proxy e alternativa sem PostgreSQL: [frontend/README.md](frontend/README.md) ·
+telas × endpoints: [frontend/docs/TELAS_E_ENDPOINTS.md](frontend/docs/TELAS_E_ENDPOINTS.md).
+
 ## Roadmap do projeto (por aula)
 
 | Aula | Entrega |
