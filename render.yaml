@@ -1,0 +1,28 @@
+# Blueprint do Render: backend (Docker) + PostgreSQL. Passo a passo em DEPLOY.md.
+databases:
+  - name: vitrinni-db
+    databaseName: vitrinni
+    plan: free
+
+services:
+  - type: web
+    name: vitrinni-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./back-end/ecommerce-pedidos-vitrinni/Dockerfile
+    dockerContext: ./back-end/ecommerce-pedidos-vitrinni
+    healthCheckPath: /produtos
+    envVars:
+      # Carrega os dados de exemplo da apresentação (demo-data.sql). Remova esta variável para um banco limpo.
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+      - key: DB_HOST
+        fromDatabase: { name: vitrinni-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: vitrinni-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: vitrinni-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: vitrinni-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: vitrinni-db, property: password }
