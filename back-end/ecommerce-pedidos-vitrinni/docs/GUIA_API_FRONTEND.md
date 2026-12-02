@@ -56,12 +56,18 @@ Não há autenticação, JWT, CORS configurado, paginação ou ordenação expos
   "nome": "Notebook",
   "descricao": "Notebook para estudos",
   "preco": 3500.00,
-  "quantidadeEmEstoque": 10
+  "quantidadeEmEstoque": 10,
+  "imagemUrl": "https://cdn.exemplo.com/produtos/p1.jpg"
 }
 ```
 
 `codigo` e `nome` são obrigatórios; `preco` deve ser positivo; estoque pode ser
-zero. `ProdutoResponse`:
+zero. `imagemUrl` é opcional: URL `http`/`https` de uma imagem já publicada (até
+1000 caracteres; a API guarda só o endereço, não há upload). Ausente, `null` ou
+`""` = produto sem imagem; outro esquema (`ftp:`, `javascript:`, texto solto)
+devolve 400 com `campos[].campo = "imagemUrl"`. Como o PUT substitui o produto
+inteiro, um PUT sem `imagemUrl` **remove** a imagem (igual a `descricao`): reenvie
+o valor atual para mantê-la. `ProdutoResponse`:
 
 ```json
 {
@@ -71,9 +77,14 @@ zero. `ProdutoResponse`:
   "descricao": "Notebook para estudos",
   "preco": 3500.00,
   "estoque": 10,
-  "ativo": true
+  "ativo": true,
+  "imagemUrl": "https://cdn.exemplo.com/produtos/p1.jpg"
 }
 ```
+
+Produtos antigos voltam com `"imagemUrl": null`. No banco, a coluna `produto.imagem_url`
+(`VARCHAR(1000)`, nula) é criada pelo `schema.sql` com `ADD COLUMN IF NOT EXISTS`, sem
+apagar dados.
 
 DELETE inativa o produto; não apaga histórico de pedidos.
 

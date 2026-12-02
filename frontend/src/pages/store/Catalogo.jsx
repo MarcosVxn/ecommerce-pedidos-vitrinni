@@ -4,13 +4,27 @@ import { api } from "../../api.js";
 import { useCart } from "../../cart.jsx";
 import { Empty, ErrorAlert, Icon, Money, useLoad } from "../../components/ui.jsx";
 
-/** Sem fotos na API: monograma do nome sobre o azul da paleta (ver docs/DESIGN.md). */
-export function ProductArt({ produto, large }) {
-  const inicial = produto.nome.trim().charAt(0).toUpperCase() || "?";
+/**
+ * Foto do produto (`imagemUrl`) num quadro de proporção fixa, que reserva o espaço antes de a imagem chegar.
+ * Sem URL ou se ela falhar: monograma do nome sobre o azul da paleta (ver docs/DESIGN.md).
+ * `decorativa`: no card o nome vem logo abaixo, então a imagem fica fora da árvore de acessibilidade.
+ * Para trocar de URL na mesma instância (prévia do formulário), use `key={url}` para reiniciar a falha.
+ */
+export function ProductArt({ produto, variant, decorativa = false }) {
+  const [falhou, setFalhou] = useState(false);
+  const classe = `product-art${variant ? ` ${variant}` : ""}`;
+  const nome = produto.nome?.trim() || "Produto";
+  if (produto.imagemUrl && !falhou)
+    return (
+      <div className={classe}>
+        <img src={produto.imagemUrl} alt={decorativa ? "" : nome} loading="lazy" decoding="async"
+          referrerPolicy="no-referrer" onError={() => setFalhou(true)} />
+      </div>
+    );
   return (
-    <div className={`product-art${large ? " lg" : ""}`} aria-hidden="true">
-      <span>{inicial}</span>
-      <small>{produto.codigo}</small>
+    <div className={classe} {...(decorativa ? { "aria-hidden": true } : { role: "img", "aria-label": `${nome} — sem foto` })}>
+      <span>{nome.charAt(0).toUpperCase()}</span>
+      {variant !== "thumb" && <small>{produto.codigo}</small>}
     </div>
   );
 }
@@ -75,7 +89,7 @@ export default function Catalogo() {
               return (
                 <li className="col" key={p.id}>
                   <article className="surface product-card position-relative">
-                    <ProductArt produto={p} />
+                    <ProductArt produto={p} decorativa />
                     <div className="p-3 d-flex flex-column flex-grow-1">
                       <h2 className="h6 mb-1">
                         <Link to={`/produto/${p.id}`} className="stretched-link text-body text-decoration-none">{p.nome}</Link>

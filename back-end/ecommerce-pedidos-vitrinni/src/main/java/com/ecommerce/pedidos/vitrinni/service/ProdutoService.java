@@ -32,6 +32,7 @@ public class ProdutoService {
         produto.setDescricao(dados.getDescricao());
         produto.setPreco(dados.getPreco());
         produto.setQuantidade(dados.getQuantidadeEmEstoque());
+        produto.setImagemUrl(dados.getImagemUrl()); // PUT substitui: omitir remove a imagem, como em descricao
         return repository.save(produto);
     }
 

@@ -1,10 +1,13 @@
 import { useRef, useState } from "react";
 import { api, ApiError } from "../../api.js";
+import { ProductArt } from "../store/Catalogo.jsx";
 import {
   ConfirmDialog, Empty, ErrorAlert, Field, Icon, Loading, Money, PageHeader, SubmitButton, SuccessAlert, useLoad, useSubmit,
 } from "../../components/ui.jsx";
 
-const VAZIO = { codigo: "", nome: "", descricao: "", preco: "", quantidadeEmEstoque: "" };
+const VAZIO = { codigo: "", nome: "", descricao: "", preco: "", quantidadeEmEstoque: "", imagemUrl: "" };
+// Só pré-visualiza o que a API aceitaria (http/https); o resto o backend recusa com erro no campo.
+const URL_IMAGEM = /^https?:\/\/\S+$/i;
 const numeroOuNull = (v) => (v === "" ? null : Number(v));
 
 export default function Produtos() {
@@ -83,8 +86,13 @@ export default function Produtos() {
                   <tr key={p.id}>
                     <td className="text-secondary">{p.codigo}</td>
                     <td>
-                      <span className="fw-semibold">{p.nome}</span>
-                      {p.descricao && <span className="d-block small text-secondary product-desc">{p.descricao}</span>}
+                      <div className="d-flex align-items-center gap-3">
+                        <ProductArt produto={p} variant="thumb" decorativa />
+                        <div>
+                          <span className="fw-semibold">{p.nome}</span>
+                          {p.descricao && <span className="d-block small text-secondary product-desc">{p.descricao}</span>}
+                        </div>
+                      </div>
                     </td>
                     <td className="num"><Money value={p.preco} /></td>
                     <td className="num">{p.estoque === 0 ? <span className="badge badge-esgotado">Esgotado</span> : p.estoque}</td>
@@ -123,16 +131,17 @@ export default function Produtos() {
 function ProdutoForm({ produto, onSalvo, onCancel }) {
   const novo = produto.id === undefined;
   const [form, setForm] = useState(
-    novo ? VAZIO : { codigo: produto.codigo, nome: produto.nome, descricao: produto.descricao ?? "", preco: String(produto.preco), quantidadeEmEstoque: String(produto.estoque) },
+    novo ? VAZIO : { codigo: produto.codigo, nome: produto.nome, descricao: produto.descricao ?? "", imagemUrl: produto.imagemUrl ?? "", preco: String(produto.preco), quantidadeEmEstoque: String(produto.estoque) },
   );
   const estoqueAoAbrir = useRef(produto.estoque);
   const { pending, error, run } = useSubmit();
   const campos = error?.campos ?? {};
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const urlPrevia = URL_IMAGEM.test(form.imagemUrl.trim()) ? form.imagemUrl.trim() : "";
 
   async function enviar(e) {
     e.preventDefault();
-    const corpo = { ...form, codigo: form.codigo.trim(), nome: form.nome.trim(), preco: numeroOuNull(form.preco), quantidadeEmEstoque: numeroOuNull(form.quantidadeEmEstoque) };
+    const corpo = { ...form, codigo: form.codigo.trim(), nome: form.nome.trim(), imagemUrl: form.imagemUrl.trim() || null, preco: numeroOuNull(form.preco), quantidadeEmEstoque: numeroOuNull(form.quantidadeEmEstoque) };
     await run(async () => {
       if (!novo) {
         // O PUT regrava o estoque: se um pedido reservou unidades desde que o formulário abriu, não desfazer a venda.
@@ -161,6 +170,31 @@ function ProdutoForm({ produto, onSalvo, onCancel }) {
         <Field className="col-12" as="textarea" rows={2} label="Descrição (opcional)" value={form.descricao} onChange={set("descricao")} error={campos.descricao} />
         <Field className="col-sm-6" type="number" step="0.01" min="0.01" inputMode="decimal" label="Preço (R$)" value={form.preco} onChange={set("preco")} error={campos.preco} />
         <Field className="col-sm-6" type="number" min="0" step="1" label="Quantidade em estoque" value={form.quantidadeEmEstoque} onChange={set("quantidadeEmEstoque")} error={campos.quantidadeEmEstoque} />
+        <div className="col-12">
+          <div className="row g-3 align-items-start">
+            <div className="col-md-8">
+              <Field type="url" inputMode="url" autoComplete="off" spellCheck={false} label="URL da imagem (opcional)"
+                hint="Endereço http(s) de uma foto já publicada. Deixe vazio para usar o monograma."
+                placeholder="https://…" value={form.imagemUrl} onChange={set("imagemUrl")} error={campos.imagemUrl} />
+              {form.imagemUrl && (
+                <button type="button" className="btn btn-link btn-sm px-0 mt-1 text-danger" onClick={() => setForm((f) => ({ ...f, imagemUrl: "" }))}>
+                  <Icon name="x-circle" /> Remover imagem
+                </button>
+              )}
+            </div>
+            <div className="col-md-4">
+              <span className="form-label d-block" id="previa-imagem">Prévia</span>
+              <div className="product-preview" aria-labelledby="previa-imagem">
+                <ProductArt
+                  key={urlPrevia}
+                  produto={{ nome: form.nome || "Produto", codigo: form.codigo, imagemUrl: urlPrevia }}
+                  variant="lg"
+                />
+              </div>
+              {form.imagemUrl.trim() && !urlPrevia && <p className="small text-secondary mt-1 mb-0">A prévia aparece quando a URL começa com http:// ou https://.</p>}
+            </div>
+          </div>
+        </div>
       </fieldset>
       <div className="d-flex gap-2 mt-4">
         <SubmitButton pending={pending}>{novo ? "Cadastrar produto" : "Salvar alterações"}</SubmitButton>

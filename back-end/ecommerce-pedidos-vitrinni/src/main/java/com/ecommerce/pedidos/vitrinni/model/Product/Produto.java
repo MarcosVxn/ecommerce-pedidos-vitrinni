@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 @Entity
 @Table(name = "produto")
@@ -33,6 +35,10 @@ public class Produto {
     @Column(nullable = false)
     private boolean ativo;
 
+    // Só a URL externa; os bytes da imagem nunca vão para o banco.
+    @Column(name = "imagem_url", length = 1000)
+    private String imagemUrl;
+
     protected Produto() {
     }
 
@@ -56,6 +62,35 @@ public class Produto {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    /** Opcional: vazio vira null (sem imagem); se informada, precisa ser http(s) com host. */
+    public void setImagemUrl(String imagemUrl) {
+        if (imagemUrl == null || imagemUrl.isBlank()) {
+            this.imagemUrl = null;
+            return;
+        }
+        String url = imagemUrl.trim();
+        validarImagemUrl(url);
+        this.imagemUrl = url;
+    }
+
+    private void validarImagemUrl(String url) {
+        try {
+            URI uri = new URI(url);
+            String esquema = uri.getScheme();
+            if (esquema != null && (esquema.equalsIgnoreCase("http") || esquema.equalsIgnoreCase("https"))
+                    && uri.getHost() != null && url.length() <= 1000) {
+                return;
+            }
+        } catch (URISyntaxException ignorada) {
+            // cai na mensagem única abaixo
+        }
+        throw new IllegalArgumentException("A URL da imagem deve ser http ou https (até 1000 caracteres).");
     }
 
     public void setNome(String nome) {

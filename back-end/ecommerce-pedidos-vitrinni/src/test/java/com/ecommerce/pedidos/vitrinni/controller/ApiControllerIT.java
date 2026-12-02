@@ -57,17 +57,30 @@ class ApiControllerIT {
         when(produto.getPreco()).thenReturn(new BigDecimal("100.00"));
         when(produto.getQuantidadeEmEstoque()).thenReturn(5);
         when(produto.isAtivo()).thenReturn(true);
+        when(produto.getImagemUrl()).thenReturn("https://cdn.exemplo.com/p1.jpg");
         when(produtoService.salvar(any(Produto.class))).thenReturn(produto);
 
         mvc.perform(post("/produtos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"codigo":"P1","nome":"Notebook","descricao":"Descrição","preco":100,"quantidadeEmEstoque":5}
+                                {"codigo":"P1","nome":"Notebook","descricao":"Descrição","preco":100,"quantidadeEmEstoque":5,
+                                 "imagemUrl":"https://cdn.exemplo.com/p1.jpg"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "http://localhost/produtos/42"))
                 .andExpect(jsonPath("$.id").value(42))
-                .andExpect(jsonPath("$.estoque").value(5));
+                .andExpect(jsonPath("$.estoque").value(5))
+                .andExpect(jsonPath("$.imagemUrl").value("https://cdn.exemplo.com/p1.jpg"));
+    }
+
+    @Test
+    @DisplayName("POST produto com imagemUrl não-http retorna 400 no campo")
+    void rejeitaImagemUrlInvalida() throws Exception {
+        mvc.perform(post("/produtos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"P1\",\"nome\":\"N\",\"preco\":1,\"quantidadeEmEstoque\":1,\"imagemUrl\":\"ftp://x/a.jpg\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("imagemUrl"));
     }
 
     @Test

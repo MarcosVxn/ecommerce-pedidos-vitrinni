@@ -2,10 +2,11 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useCart } from "../cart.jsx";
 import { Icon } from "./ui.jsx";
 
-// shortcut: wordmark em texto até o export do logo do Figma chegar em src/assets/; trocar por <img> então.
+// Logo oficial (PNG 88×88, já traz o nome "Vitrinni"); dimensões fixas evitam salto de layout.
 const Brand = ({ to = "/", suffix }) => (
-  <Link to={to} className="brand" aria-label="Vitrinni — início">
-    Vitrinni{suffix && <span className="fs-6 fw-semibold text-secondary ms-2">{suffix}</span>}
+  <Link to={to} className="brand">
+    <img src="/assets/branding/logo-vitrinni.png" width="88" height="88" alt="Vitrinni — início" />
+    {suffix && <span className="fs-6 fw-semibold text-secondary">{suffix}</span>}
   </Link>
 );
 

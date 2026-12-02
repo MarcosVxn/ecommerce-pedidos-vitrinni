@@ -26,7 +26,7 @@ Todas as chamadas passam por `src/api.js` com o prefixo `VITE_API_BASE_URL` (`/a
 | Tela | Chamada | Observações |
 |---|---|---|
 | Produtos | `GET /produtos?nome=` | Apenas ativos. Não há listagem nem reativação de inativos na API. |
-| | `POST /produtos` · `PUT /produtos/{id}` | `preco` > 0, estoque ≥ 0; erros por campo. |
+| | `POST /produtos` · `PUT /produtos/{id}` | `preco` > 0, estoque ≥ 0, `imagemUrl` opcional (http/https); erros por campo. O PUT sempre envia `imagemUrl` (vazio → `null` remove). |
 | | `DELETE /produtos/{id}` → 204 | Inativa (some da lista); confirmação explica isso. |
 | Clientes | `GET /clientes` · `POST` · `PUT /clientes/{id}` | Todos os campos obrigatórios, endereço aninhado (`endereco.cep` etc.). |
 | | `PATCH /clientes/{id}` `{ "email" }` | Formulário separado “Alterar somente o e-mail”. |
@@ -82,4 +82,5 @@ nem retornado: a única evidência é a situação `PAGO`.
 
 - Sem autenticação: qualquer pessoa com o link acessa o painel e qualquer pedido por `id`.
 - Sem paginação/ordenação na API: as listas mostram tudo o que a API devolve, na ordem dela.
-- Sem imagens de produto na API: os cards usam um monograma (ver `DESIGN.md`).
+- Imagem de produto: `imagemUrl` opcional (só URL http/https, sem upload). Sem URL, ou se ela não carregar, o
+  card mostra o monograma local (ver `DESIGN.md`). O formulário do painel tem prévia e “Remover imagem”.

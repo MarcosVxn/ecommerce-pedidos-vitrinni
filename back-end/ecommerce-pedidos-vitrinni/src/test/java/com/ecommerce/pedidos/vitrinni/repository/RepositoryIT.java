@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -28,13 +29,21 @@ class RepositoryIT {
     @Autowired
     private PedidoRepository pedidoRepository;
 
+    @Autowired
+    private TestEntityManager entityManager;
+
     @Test
     @DisplayName("persiste e consulta produto ativo")
     void persisteProduto() {
-        Produto salvo = produtoRepository.saveAndFlush(produto());
+        Produto novo = produto();
+        novo.setImagemUrl("https://cdn.exemplo.com/p1.jpg");
+        Produto salvo = produtoRepository.saveAndFlush(novo);
+        entityManager.clear(); // força a releitura do banco, não do cache da sessão
 
         assertAll(
                 () -> assertNotNull(salvo.getId()),
+                () -> assertEquals("https://cdn.exemplo.com/p1.jpg",
+                        produtoRepository.findById(salvo.getId()).orElseThrow().getImagemUrl()),
                 () -> assertTrue(produtoRepository.findByCodigoAndAtivoTrue("P1").isPresent()),
                 () -> assertEquals(1, produtoRepository.findAllByAtivoTrue().size())
         );

@@ -73,6 +73,27 @@ class ProdutoTest {
         );
     }
 
+    @Test
+    @DisplayName("imagemUrl é opcional, aparada e só aceita http(s)")
+    void imagemUrl() {
+        Produto produto = produto(1);
+        assertNull(produto.getImagemUrl());
+
+        produto.setImagemUrl("  https://cdn.exemplo.com/p1.jpg ");
+        assertEquals("https://cdn.exemplo.com/p1.jpg", produto.getImagemUrl());
+
+        produto.setImagemUrl("   ");
+        assertNull(produto.getImagemUrl());
+
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> produto.setImagemUrl("ftp://exemplo.com/a.jpg")),
+                () -> assertThrows(IllegalArgumentException.class, () -> produto.setImagemUrl("javascript:alert(1)")),
+                () -> assertThrows(IllegalArgumentException.class, () -> produto.setImagemUrl("foto.jpg")),
+                () -> assertThrows(IllegalArgumentException.class, () -> produto.setImagemUrl("https://")),
+                () -> assertThrows(IllegalArgumentException.class, () -> produto.setImagemUrl("https://a.com/" + "x".repeat(1000)))
+        );
+    }
+
     private Produto produto(int estoque) {
         return new Produto("P1", "Produto", "Descrição", new BigDecimal("10.00"), estoque);
     }

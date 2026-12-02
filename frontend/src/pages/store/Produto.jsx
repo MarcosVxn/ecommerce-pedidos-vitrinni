@@ -31,7 +31,7 @@ export default function Produto() {
       </nav>
       <div className="row g-4 g-lg-5">
         <div className="col-md-6">
-          <ProductArt produto={produto} large />
+          <ProductArt produto={produto} variant="lg" />
         </div>
         <div className="col-md-6">
           <h1 className="h2 mb-1">{produto.nome}</h1>
