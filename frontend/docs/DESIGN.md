@@ -63,5 +63,5 @@ Todos acima de 4.5:1 (AA para texto normal).
   cancelar).
 - **Logo:** oficial em `public/assets/branding/logo-vitrinni.png` (componente `Brand` em
   `src/components/Layouts.jsx`, 56px). O PNG recebido tem só 88×88: o nome dentro dele fica pequeno, e falta um
-  export maior ou SVG. O favicon ainda é o “V” provisório.
+  export maior ou SVG. O favicon é o próprio logo (`public/favicon.png`, 88×88).
 - Ícones: Bootstrap Icons.

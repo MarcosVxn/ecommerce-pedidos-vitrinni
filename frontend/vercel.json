@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://vitrinni-api.onrender.com/:path*" },
+    { "source": "/api/:path*", "destination": "https://ecommerce-pedidos-vitrinni.onrender.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
