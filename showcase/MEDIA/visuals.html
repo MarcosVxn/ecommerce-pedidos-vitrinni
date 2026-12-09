@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vitrinni — materiais visuais</title>
+<!-- Fonte das imagens em showcase/MEDIA/*.png. Abra com ?b=capa, linkedin, dominio, fluxo ou arquitetura. -->
+<style>
+  :root {
+    --cream: #f7e4cb; --paper: #fff8ef; --blue: #b9cddd; --blue-soft: #e3ebf2;
+    --ink: #4c4048; --muted: #6b5d66; --violet: #473598; --violet-2: #3a2b7d; --line: #e2cfb6;
+    --ok: #2f7a4f; --warn: #9a5b00; --err: #b3261e;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --mono: "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); }
+  .board { display: none; position: relative; overflow: hidden; background: var(--cream); }
+  .board.on { display: block; }
+  h1, h2, h3, p { margin: 0; }
+  .kicker { font: 600 15px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--violet); }
+  .chip { display: inline-block; padding: 7px 14px; border: 1.5px solid var(--violet); border-radius: 999px;
+          font: 600 15px/1 var(--sans); color: var(--violet); background: var(--paper); margin: 0 8px 10px 0; }
+  .frame { position: absolute; background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+           box-shadow: 0 24px 60px rgba(76, 64, 72, .22); overflow: hidden; }
+  .frame .bar { height: 34px; background: var(--blue-soft); border-bottom: 1px solid var(--line); display: flex;
+                align-items: center; gap: 7px; padding: 0 14px; }
+  .frame .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--blue); display: block; }
+  .frame .bar span { margin-left: 10px; font: 13px var(--mono); color: var(--muted); }
+  .frame img { display: block; width: 100%; }
+  .stat b { display: block; font: 700 40px/1 var(--sans); color: var(--violet); }
+  .stat span { font-size: 15px; color: var(--muted); }
+
+  /* diagramas */
+  .title { position: absolute; left: 40px; top: 32px; }
+  .title h2 { font: 700 34px/1.1 var(--sans); }
+  .title p { margin-top: 6px; font-size: 16px; color: var(--muted); }
+  .box { position: absolute; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px;
+         font-size: 14px; z-index: 2; }
+  .box header { padding: 9px 14px 8px; border-bottom: 1.5px solid var(--ink); text-align: center;
+                background: var(--blue-soft); border-radius: 9px 9px 0 0; }
+  .box header small { display: block; font: 12px var(--mono); color: var(--muted); }
+  .box header b { font-size: 17px; }
+  .box.entity header { background: var(--violet); color: #fff; }
+  .box.entity header small { color: #e4defa; }
+  .box.ghost { border-style: dashed; }
+  .box ul { list-style: none; margin: 0; padding: 7px 14px; font: 13px/1.55 var(--mono); }
+  .box ul + ul { border-top: 1px solid var(--line); }
+  .box .note { padding: 6px 14px 9px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
+  .enum li + li { margin-top: 4px; }
+  svg.wires { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .lbl { position: absolute; z-index: 3; font: 600 12.5px var(--mono); color: var(--ink); background: var(--cream);
+         padding: 1px 5px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -50%); }
+  .legend { position: absolute; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+  .legend b { color: var(--ink); }
+
+  /* fluxo */
+  .state { position: absolute; z-index: 2; border-radius: 16px; padding: 16px 22px; background: var(--paper);
+           border: 2px solid var(--ink); text-align: center; }
+  .state b { display: block; font: 700 22px var(--mono); }
+  .state span { font-size: 13.5px; color: var(--muted); }
+  .state.aberto { border-color: var(--warn); } .state.aberto b { color: var(--warn); }
+  .state.pago { border-color: var(--ok); } .state.pago b { color: var(--ok); }
+  .state.cancelado { border-color: var(--err); } .state.cancelado b { color: var(--err); }
+  .start { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); z-index: 2; }
+  .step { position: absolute; z-index: 2; width: 236px; background: var(--paper); border: 1.5px solid var(--ink);
+          border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .step .n { font: 700 13px var(--mono); color: var(--violet); }
+  .step code { font: 600 13.5px var(--mono); }
+  .step p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .fail { position: absolute; z-index: 2; width: 236px; border: 1.5px dashed var(--err); border-radius: 10px;
+          padding: 9px 12px; font-size: 12.5px; color: var(--err); background: #fbeeee; line-height: 1.4; }
+  .fail b { font-family: var(--mono); }
+  .ok { border-color: var(--ok); color: var(--ok); background: #edf6f0; }
+
+  /* arquitetura */
+  .layer { position: absolute; z-index: 2; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 12px;
+           padding: 14px 18px; font-size: 14px; line-height: 1.45; }
+  .layer h3 { font-size: 17px; margin-bottom: 6px; }
+  .layer small { display: block; font: 12.5px var(--mono); color: var(--violet); margin-bottom: 4px; }
+  .layer p { color: var(--muted); font-size: 13.5px; }
+  .zone { position: absolute; border: 2px dashed var(--blue); border-radius: 18px; z-index: 0; }
+  .zone > span { position: absolute; top: -13px; left: 18px; background: var(--cream); padding: 0 10px;
+                 font: 700 14px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================ CAPA 1600x900 ============================ -->
+<section class="board" id="capa" style="width:1600px;height:900px">
+  <div style="position:absolute;right:-180px;top:-220px;width:760px;height:760px;border-radius:50%;background:var(--blue);opacity:.55"></div>
+  <div style="position:absolute;left:80px;top:84px;width:640px">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:38px">
+      <img src="../../frontend/public/assets/branding/logo-vitrinni.png" alt="" width="64" height="64">
+      <span class="kicker">Projeto acadêmico · Back-end + Front-end</span>
+    </div>
+    <h1 style="font:800 66px/1.02 var(--sans);letter-spacing:-.02em">Vitrinni</h1>
+    <p style="margin-top:14px;font:600 30px/1.2 var(--sans)">Sistema de gestão de pedidos<br>para e-commerce</p>
+    <p style="margin-top:20px;font-size:19px;line-height:1.5;color:var(--muted)">
+      API REST em Java e Spring Boot com domínio rico e invariantes de pedido, estoque e pagamento —
+      consumida por uma loja e um painel administrativo em React.</p>
+    <div style="margin-top:30px">
+      <span class="chip">Java 25</span><span class="chip">Spring Boot 3.5</span><span class="chip">JPA / Hibernate</span>
+      <span class="chip">PostgreSQL</span><span class="chip">React 19 + Vite</span><span class="chip">JUnit 5</span>
+      <span class="chip">GitHub Actions</span>
+    </div>
+    <div style="display:flex;gap:46px;margin-top:34px">
+      <div class="stat"><b>18</b><span>endpoints REST</span></div>
+      <div class="stat"><b>68</b><span>testes automatizados</span></div>
+      <div class="stat"><b>3</b><span>formas de pagamento</span></div>
+    </div>
+  </div>
+  <div class="frame" style="left:790px;top:120px;width:760px">
+    <div class="bar"><i></i><i></i><i></i><span>localhost:5173 — loja</span></div>
+    <img src="SCREENSHOTS/01-catalogo.png" alt="" style="height:470px;object-fit:cover;object-position:top">
+  </div>
+  <div class="frame" style="left:700px;top:520px;width:560px">
+    <div class="bar"><i></i><i></i><i></i><span>/admin/pedidos/2 — painel</span></div>
+    <img src="SCREENSHOTS/08-admin-pedido-validacao-cartao.png" alt="" style="height:290px;object-fit:cover;object-position:left top">
+  </div>
+</section>
+
+<!-- ============================ LINKEDIN 1200x627 ============================ -->
+<section class="board" id="linkedin" style="width:1200px;height:627px">
+  <div style="position:absolute;right:-160px;top:-200px;width:620px;height:620px;border-radius:50%;background:var(--blue);opacity:.55"></div>
+  <div style="position:absolute;left:60px;top:58px;width:500px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:26px">
+      <img src="../../frontend/public/assets/branding/logo-vitrinni.png" alt="" width="52" height="52">
+      <span class="kicker" style="font-size:13px">Java · Spring Boot · React</span>
+    </div>
+    <h1 style="font:800 52px/1.02 var(--sans);letter-spacing:-.02em">Vitrinni</h1>
+    <p style="margin-top:10px;font:600 24px/1.2 var(--sans)">Gestão de pedidos para e-commerce</p>
+    <p style="margin-top:14px;font-size:16px;line-height:1.5;color:var(--muted)">
+      Domínio rico com regras de estoque, estados do pedido e pagamento polimórfico (Pix, boleto e cartão),
+      exposto por API REST e consumido por loja e painel.</p>
+    <div style="margin-top:22px">
+      <span class="chip">Java 25</span><span class="chip">Spring Boot</span><span class="chip">JPA</span>
+      <span class="chip">PostgreSQL</span><span class="chip">React</span><span class="chip">JUnit 5</span>
+    </div>
+  </div>
+  <div class="frame" style="left:600px;top:96px;width:560px">
+    <div class="bar"><i></i><i></i><i></i><span>localhost:5173</span></div>
+    <img src="SCREENSHOTS/01-catalogo.png" alt="" style="height:420px;object-fit:cover;object-position:top">
+  </div>
+</section>
+
+<!-- ============================ DOMÍNIO 1600x1100 ============================ -->
+<section class="board" id="dominio" style="width:1600px;height:1100px">
+  <div class="title"><h2>Modelo de domínio</h2>
+    <p>Extraído de <code>model/*</code>. Entidades JPA em violeta; demais classes são objetos de domínio sem tabela.</p></div>
+
+  <div class="box" id="pessoa" style="left:40px;top:130px;width:290px">
+    <header><small>«sealed abstract» @MappedSuperclass</small><b>Pessoa</b></header>
+    <ul><li>- id: Long</li><li>- nome: String</li><li>- documento: String</li></ul>
+    <ul><li># validarDocumento(String)</li><li>+ getIdentificacao(): String</li></ul>
+  </div>
+  <div class="box ghost" id="funcionario" style="left:420px;top:130px;width:240px">
+    <header><small>«non-sealed»</small><b>Funcionario</b></header>
+    <ul><li>- matricula: String</li><li>- cargo: Cargo</li></ul>
+    <div class="note">Só no domínio: sem tabela nem endpoint.</div>
+  </div>
+  <div class="box entity" id="cliente" style="left:40px;top:390px;width:290px">
+    <header><small>«entity» cliente</small><b>Cliente</b></header>
+    <ul><li>- email: String {unique}</li><li>- telefone: String</li><li>- endereco: Endereco</li></ul>
+    <div class="note">CPF com 11 dígitos; e-mail por regex; telefone só números.</div>
+  </div>
+  <div class="box" id="endereco" style="left:40px;top:750px;width:290px">
+    <header><small>«embeddable»</small><b>Endereco</b></header>
+    <ul><li>- logradouro, numero, bairro</li><li>- cidade, estado (UF), cep</li></ul>
+    <div class="note">UF com 2 caracteres; CEP 00000-000.</div>
+  </div>
+
+  <div class="box entity" id="pedido" style="left:700px;top:130px;width:370px">
+    <header><small>«entity» pedido</small><b>Pedido</b></header>
+    <ul><li>- numero: int {unique}</li><li>- data: int (AAAAMMDD)</li><li>- situacao: SituacaoPedido</li>
+        <li>- itens: List&lt;ItemPedido&gt;</li><li>- formaPagamento {@Transient}</li></ul>
+    <ul><li>+ addItem(Produto, int)</li><li>+ removeItem(ItemPedido)</li>
+        <li>+ realizarPagamento(forma, autorizador)</li><li>+ cancelarPedido()</li><li>+ calcularValorTotal(): BigDecimal</li>
+        <li>+ getItens(): cópia imutável</li></ul>
+  </div>
+  <div class="box entity" id="item" style="left:700px;top:600px;width:370px">
+    <header><small>«entity» item_pedido</small><b>ItemPedido</b></header>
+    <ul><li>- quantidade: int (&gt; 0)</li><li>- preco: BigDecimal (copiado do produto)</li></ul>
+    <ul><li>~ associarPedido(Pedido)</li><li>+ calcularValorTotal(): BigDecimal</li></ul>
+  </div>
+  <div class="box entity" id="produto" style="left:700px;top:850px;width:370px">
+    <header><small>«entity» produto</small><b>Produto</b></header>
+    <ul><li>- codigo {unique} · nome · descricao</li><li>- preco: BigDecimal (&gt; 0) · ativo: boolean</li>
+        <li>- quantidadeEmEstoque (≥ 0) · imagemUrl</li></ul>
+    <ul><li>+ baixarEstoque(int) · reporEstoque(int)</li></ul>
+  </div>
+
+  <div class="box" id="forma" style="left:1150px;top:130px;width:410px">
+    <header><small>«sealed abstract»</small><b>FormaPagamento</b></header>
+    <ul><li>- valorPagamento: BigDecimal</li><li>- dataDoPagamento: LocalDate</li></ul>
+    <ul><li>+ processar(AutorizadorPagamento) «abstract»</li><li># validarAutorizacao(...) «final»</li><li>+ getResumo(): String</li></ul>
+  </div>
+  <div class="box" id="pix" style="left:1150px;top:430px;width:118px">
+    <header><b>Pix</b></header><ul><li>chavePix</li><li>tipoChavePix</li></ul></div>
+  <div class="box" id="boleto" style="left:1280px;top:430px;width:118px">
+    <header><b>Boleto</b></header><ul><li>codigoBarras</li><li>vencimento</li></ul></div>
+  <div class="box" id="cartao" style="left:1410px;top:430px;width:150px">
+    <header><b>CartaoCredito</b></header><ul><li>nº mascarado</li><li>bandeira</li><li>parcelas</li></ul></div>
+  <div class="box" id="autorizador" style="left:1150px;top:640px;width:410px">
+    <header><small>«functional interface»</small><b>AutorizadorPagamento</b></header>
+    <ul><li>+ autorizar(FormaPagamento): boolean</li></ul>
+  </div>
+  <div class="box enum" id="enums" style="left:1150px;top:830px;width:410px">
+    <header><small>«enum»</small><b>Enumerações</b></header>
+    <ul><li><b>SituacaoPedido</b><br>ABERTO · PAGO · CANCELADO</li><li><b>TipoChavePix</b><br>CPF · CNPJ · EMAIL · TELEFONE</li>
+        <li><b>BandeiraCartao</b><br>VISA · MASTERCARD · ELO · AMERICAN_EXPRESS</li><li><b>Cargo</b><br>ADMINISTRADOR · GERENTE · VENDEDOR · ESTOQUISTA</li></ul>
+  </div>
+
+  <div class="legend" style="left:390px;top:660px;width:280px">
+    <b>Legenda</b><br>
+    ▷ herança (sealed / permits)<br>
+    ◆ composição (ciclo de vida)<br>
+    → associação · - - → dependência<br>
+    <b>Invariantes</b> ficam nos setters privados e métodos de negócio — o construtor nunca aceita estado inválido.
+  </div>
+
+  <svg class="wires"></svg>
+  <script type="application/json" class="links">[
+    {"a":"cliente","as":"top","b":"pessoa","bs":"bottom","head":"tri"},
+    {"a":"funcionario","as":"left","b":"pessoa","bs":"right","head":"tri","af":0.33,"bf":0.28},
+    {"a":"cliente","as":"bottom","b":"endereco","bs":"top","tail":"diamond","label":"@Embedded"},
+    {"a":"pedido","as":"left","b":"cliente","bs":"right","head":"arrow","af":0.92,"bf":0.12,"label":"N .. 1 cliente"},
+    {"a":"pedido","as":"bottom","b":"item","bs":"top","tail":"diamond","label":"1 ◆ 0..* (cascade + orphanRemoval)"},
+    {"a":"item","as":"bottom","b":"produto","bs":"top","head":"arrow","label":"N .. 1 produto"},
+    {"a":"pedido","as":"right","b":"forma","bs":"left","head":"arrow","dash":true,"af":0.22,"bf":0.35,"label":"0..1"},
+    {"a":"pix","as":"top","b":"forma","bs":"bottom","head":"tri","bf":0.1439},
+    {"a":"boleto","as":"top","b":"forma","bs":"bottom","head":"tri","bf":0.4610},
+    {"a":"cartao","as":"top","b":"forma","bs":"bottom","head":"tri","bf":0.8171},
+    {"a":"pedido","as":"right","b":"autorizador","bs":"left","head":"arrow","dash":true,"af":0.82,"label":"«usa»"}
+  ]</script>
+</section>
+
+<!-- ============================ FLUXO 1600x980 ============================ -->
+<section class="board" id="fluxo" style="width:1600px;height:980px">
+  <div class="title"><h2>Ciclo de vida do pedido</h2>
+    <p>Regras de <code>Pedido</code> e <code>Produto</code>; status HTTP conforme o <code>GlobalExceptionHandler</code>.</p></div>
+
+  <div class="start" id="ini" style="left:60px;top:226px"></div>
+  <div class="state aberto" id="aberto" style="left:190px;top:182px;width:300px">
+    <b>ABERTO</b><span>aceita incluir/remover itens,<br>pagar ou cancelar</span></div>
+  <div class="state pago" id="pago" style="left:760px;top:130px;width:300px">
+    <b>PAGO</b><span>estado final: nenhuma alteração</span></div>
+  <div class="state cancelado" id="cancelado" style="left:760px;top:290px;width:300px">
+    <b>CANCELADO</b><span>estado final: estoque devolvido</span></div>
+  <div class="fail" style="left:1150px;top:196px;width:390px;font-size:13.5px">
+    Qualquer operação em pedido encerrado lança <b>PedidoInvalidoException</b> → <b>409 Conflict</b>
+    (<i>"Operação não permitida. O pedido está PAGO"</i>).</div>
+
+  <div class="kicker" style="position:absolute;left:40px;top:432px">Criação e itens</div>
+  <div class="kicker" style="position:absolute;left:340px;top:432px">Pagamento · Pedido.realizarPagamento()</div>
+  <div class="kicker" style="position:absolute;left:1290px;top:432px">Cancelamento</div>
+  <div class="step" id="s-criar" style="left:40px;top:470px">
+    <span class="n">POST /pedidos</span><br><code>new Pedido(numero, cliente, data)</code>
+    <p>Cliente obrigatório e existente; número &gt; 0 e único.</p></div>
+  <div class="step" id="s-item" style="left:40px;top:650px">
+    <span class="n">POST /pedidos/{id}/itens</span><br><code>addItem(produto, qtd)</code>
+    <p>Preço copiado do produto; <b>baixa o estoque</b> na mesma transação.</p></div>
+  <div class="fail" style="left:40px;top:812px">Produto inativo → <b>404</b><br>Estoque insuficiente → <b>409</b> (saldo intacto)</div>
+
+  <div class="step" id="p1" style="left:340px;top:470px"><span class="n">1</span> <code>validarPedidoAberto()</code><p>Só ABERTO pode ser pago.</p></div>
+  <div class="step" id="p2" style="left:340px;top:600px"><span class="n">2</span> <code>validarFormaPagamento()</code><p>Pix, Boleto ou Cartão válidos.</p></div>
+  <div class="step" id="p3" style="left:340px;top:730px"><span class="n">3</span> <code>validarItens()</code><p>Pedido vazio não é pago.</p></div>
+  <div class="step" id="p4" style="left:640px;top:470px"><span class="n">4</span> <code>validarValorPagamento()</code><p>Valor <b>exatamente igual</b> ao total (<code>BigDecimal.compareTo</code>).</p></div>
+  <div class="step" id="p5" style="left:640px;top:620px"><span class="n">5</span> <code>processar(autorizador)</code><p>Autorizador decide; recusa não altera o pedido.</p></div>
+  <div class="step" id="p6" style="left:640px;top:770px"><span class="n">6</span> <code>situacao = PAGO</code><p>Só depois de tudo aprovado.</p></div>
+  <div class="fail" style="left:940px;top:470px;width:250px">1 · 3 → <b>409</b> PedidoInvalidoException<br>2 · 4 → <b>400</b> IllegalArgumentException<br>5 → <b>409</b> PagamentoRecusadoException</div>
+  <div class="fail ok" id="okbox" style="left:940px;top:780px;width:250px">200 OK com o pedido atualizado<br>(POST /pedidos/{id}/pagamento)</div>
+
+  <div class="step" id="c1" style="left:1290px;top:470px;width:270px"><span class="n">POST /pedidos/{id}/cancelamento</span><br><code>cancelarPedido()</code>
+    <p>Só ABERTO. Para cada item: <code>produto.reporEstoque(qtd)</code>; depois <code>situacao = CANCELADO</code>.</p></div>
+  <div class="step" id="r1" style="left:1290px;top:680px;width:270px"><span class="n">removeItem(item)</span>
+    <p>Disponível no domínio (repõe estoque), <b>sem endpoint</b> na API atual.</p></div>
+
+  <svg class="wires"></svg>
+  <script type="application/json" class="links">[
+    {"a":"ini","as":"right","b":"aberto","bs":"left","head":"arrow","label":"criar"},
+    {"a":"aberto","as":"right","b":"pago","bs":"left","head":"arrow","bf":0.5,"label":"realizarPagamento()"},
+    {"a":"aberto","as":"right","b":"cancelado","bs":"left","head":"arrow","bf":0.5,"label":"cancelarPedido()"},
+    {"a":"s-criar","as":"bottom","b":"s-item","bs":"top","head":"arrow"},
+    {"a":"s-item","as":"right","b":"p1","bs":"left","head":"arrow","label":"pagar"},
+    {"a":"p1","as":"bottom","b":"p2","bs":"top","head":"arrow"},
+    {"a":"p2","as":"bottom","b":"p3","bs":"top","head":"arrow"},
+    {"a":"p3","as":"right","b":"p4","bs":"left","head":"arrow","bf":0.5},
+    {"a":"p4","as":"bottom","b":"p5","bs":"top","head":"arrow"},
+    {"a":"p5","as":"bottom","b":"p6","bs":"top","head":"arrow"},
+    {"a":"p6","as":"right","b":"okbox","bs":"left","head":"arrow","af":0.5,"bf":0.5}
+  ]</script>
+</section>
+
+<!-- ============================ ARQUITETURA 1600x940 ============================ -->
+<section class="board" id="arquitetura" style="width:1600px;height:940px">
+  <div class="title"><h2>Arquitetura</h2>
+    <p>Monorepo com front-end e back-end independentes; o navegador fala só com <code>/api</code>.</p></div>
+
+  <div class="zone" style="left:30px;top:130px;width:420px;height:560px"><span>Front-end · frontend/</span></div>
+  <div class="layer" id="spa" style="left:60px;top:170px;width:360px">
+    <small>React 19 · React Router 7 · Bootstrap 5</small><h3>Loja e Painel (SPA)</h3>
+    <p>Catálogo, produto, carrinho (localStorage), checkout e pedido · painel de pedidos, produtos e clientes.</p></div>
+  <div class="layer" id="apijs" style="left:60px;top:370px;width:360px">
+    <small>src/api.js · src/regras.js</small><h3>Cliente HTTP único</h3>
+    <p><code>ApiError</code> com status e erros por campo; regras de pagamento espelhadas só para apontar o campo — a API decide.</p></div>
+  <div class="layer" id="proxy" style="left:60px;top:560px;width:360px">
+    <small>Vite proxy (dev) · Vercel rewrite (deploy)</small><h3>/api → backend</h3>
+    <p>Mesma origem: dispensa CORS.</p></div>
+
+  <div class="zone" style="left:500px;top:130px;width:700px;height:780px"><span>Back-end · Spring Boot 3.5 · Java 25</span></div>
+  <div class="layer" id="ctrl" style="left:530px;top:170px;width:640px">
+    <small>@RestController × 3 · @RestControllerAdvice</small><h3>Controllers</h3>
+    <p>Produtos, Clientes e Pedidos (18 endpoints). <code>GlobalExceptionHandler</code> traduz exceções em 400 / 404 / 409 / 500 com corpo padronizado.</p></div>
+  <div class="layer" id="dto" style="left:530px;top:310px;width:640px">
+    <small>record · jakarta.validation</small><h3>DTOs de entrada e saída</h3>
+    <p><code>@Valid</code> + Bean Validation na borda; <code>toDomain()</code> / <code>from()</code> — entidades JPA nunca saem na resposta.</p></div>
+  <div class="layer" id="svc" style="left:530px;top:450px;width:640px">
+    <small>@Service · @Transactional</small><h3>Services</h3>
+    <p>Orquestram casos de uso e transações (rollback em exceção checked no pagamento); delegam regras ao domínio.</p></div>
+  <div class="layer" id="dom" style="left:530px;top:590px;width:310px">
+    <small>model/* · exceptions/*</small><h3>Domínio</h3>
+    <p>Entidades com invariantes, sealed classes e exceções checked.</p></div>
+  <div class="layer" id="repo" style="left:860px;top:590px;width:310px">
+    <small>Spring Data JPA</small><h3>Repositories</h3>
+    <p>Query methods e <code>@EntityGraph</code> contra N+1.</p></div>
+  <div class="layer" id="db" style="left:860px;top:770px;width:310px">
+    <small>schema.sql · ddl-auto=validate</small><h3>PostgreSQL</h3>
+    <p>FK, UNIQUE e CHECK no banco. H2 nos testes.</p></div>
+
+  <div class="zone" style="left:1250px;top:130px;width:320px;height:780px"><span>Entrega</span></div>
+  <div class="layer" id="ci" style="left:1275px;top:170px;width:270px">
+    <small>.github/workflows/ci.yml</small><h3>CI · GitHub Actions</h3>
+    <p>Backend: <code>mvn verify</code> + relatório JaCoCo + JAR.<br>Frontend: <code>npm ci</code>, Vitest e build.</p></div>
+  <div class="layer" id="tests" style="left:1275px;top:400px;width:270px">
+    <small>JUnit 5 · Mockito · MockMvc · Vitest</small><h3>68 testes</h3>
+    <p>53 no backend (domínio, serviços, JPA e contrato HTTP) e 15 no frontend.</p></div>
+  <div class="layer" id="deploy" style="left:1275px;top:610px;width:270px">
+    <small>render.yaml · Dockerfile · vercel.json</small><h3>Deploy configurado</h3>
+    <p>Render (Docker + Postgres) e Vercel. Build multi-stage, usuário sem privilégios.</p></div>
+
+  <svg class="wires"></svg>
+  <script type="application/json" class="links">[
+    {"a":"spa","as":"bottom","b":"apijs","bs":"top","head":"arrow"},
+    {"a":"apijs","as":"bottom","b":"proxy","bs":"top","head":"arrow"},
+    {"a":"proxy","as":"right","b":"ctrl","bs":"left","head":"arrow","bf":0.5,"label":"HTTP / JSON"},
+    {"a":"ctrl","as":"bottom","b":"dto","bs":"top","head":"arrow"},
+    {"a":"dto","as":"bottom","b":"svc","bs":"top","head":"arrow"},
+    {"a":"svc","as":"bottom","b":"dom","bs":"top","head":"arrow","af":0.25},
+    {"a":"svc","as":"bottom","b":"repo","bs":"top","head":"arrow","af":0.75},
+    {"a":"repo","as":"bottom","b":"db","bs":"top","head":"arrow"}
+  ]</script>
+</section>
+
+<script>
+  const id = new URLSearchParams(location.search).get("b") || location.hash.slice(1) || "capa";
+  const board = document.getElementById(id);
+  board.classList.add("on");
+  document.body.style.width = board.style.width;
+
+  // Desenha as ligações a partir da posição real das caixas (linhas ortogonais).
+  const NS = "http://www.w3.org/2000/svg";
+  function anchor(el, side, f = 0.5) {
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    return { top: [x + w * f, y], bottom: [x + w * f, y + h], left: [x, y + h * f], right: [x + w, y + h * f] }[side];
+  }
+  function marker(svg, name, path, fill, w = 14, h = 14) {
+    const m = document.createElementNS(NS, "marker");
+    Object.entries({ id: name, viewBox: `0 0 ${w} ${h}`, refX: w, refY: h / 2, markerWidth: w, markerHeight: h,
+      markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }).forEach(([k, v]) => m.setAttribute(k, v));
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", path); p.setAttribute("fill", fill); p.setAttribute("stroke", "#4c4048"); p.setAttribute("stroke-width", "1.5");
+    m.appendChild(p); svg.appendChild(m);
+  }
+  const svg = board.querySelector("svg.wires");
+  if (svg) {
+    const defs = document.createElementNS(NS, "defs"); svg.appendChild(defs);
+    marker(defs, "arrow", "M1 2 L13 7 L1 12", "none");
+    marker(defs, "tri", "M1 1 L13 7 L1 13 Z", "#fff8ef");
+    marker(defs, "diamond", "M1 7 L7 2 L13 7 L7 12 Z", "#4c4048");
+    for (const l of JSON.parse(board.querySelector("script.links").textContent)) {
+      const [ax, ay] = anchor(document.getElementById(l.a), l.as, l.af);
+      const [bx, by] = anchor(document.getElementById(l.b), l.bs, l.bf);
+      const vertical = l.as === "top" || l.as === "bottom";
+      let d, mid;
+      if (vertical) { const my = (ay + by) / 2; d = `M${ax} ${ay} V${my} H${bx} V${by}`; mid = ax === bx ? [ax, my] : [(ax + bx) / 2, my]; }
+      else { const mx = (ax + bx) / 2; d = `M${ax} ${ay} H${mx} V${by} H${bx}`; mid = ay === by ? [mx, ay] : [mx, (ay + by) / 2]; }
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#4c4048"); p.setAttribute("stroke-width", "1.6");
+      if (l.dash) p.setAttribute("stroke-dasharray", "6 5");
+      if (l.head) p.setAttribute("marker-end", `url(#${l.head})`);
+      if (l.tail) p.setAttribute("marker-start", `url(#${l.tail})`);
+      svg.appendChild(p);
+      if (l.label) {
+        const s = document.createElement("span"); s.className = "lbl"; s.textContent = l.label;
+        s.style.left = mid[0] + "px"; s.style.top = mid[1] + "px"; board.appendChild(s);
+      }
+    }
+  }
+</script>
+</body>
+</html>
